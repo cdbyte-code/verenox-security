@@ -1,0 +1,73 @@
+<dashboard version="1.1" theme="light">
+  <label>verenox-soc-dashboard.txt</label>
+  <description></description>
+  <row>
+    <panel>
+      <table>
+        <title>New admin group members (Detection 2)</title>
+        <search ref="New admin group members (Detection 2)"></search>
+        <option name="drilldown">none</option>
+      </table>
+    </panel>
+    <panel>
+      <table>
+        <title>New service installed (Detection 6)</title>
+        <search ref="New service installed (Detection 6)"></search>
+        <option name="drilldown">none</option>
+      </table>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <table>
+        <title>Brute force then success (Detection 5)</title>
+        <search ref="Brute force then success (Detection 5)"></search>
+        <option name="drilldown">none</option>
+      </table>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <chart>
+        <title>Failed logons by account (Detection 1)</title>
+        <search ref="Failed logons by account (Detection 1)"></search>
+        <option name="charting.chart">bar</option>
+        <option name="charting.drilldown">none</option>
+      </chart>
+    </panel>
+    <panel>
+      <chart>
+        <title>Failed logons over time</title>
+        <search>
+          <query>index=wineventlog EventCode=4625
+| eval target_account=mvindex(Account_Name, -1)
+| search NOT target_account="*$"
+| timechart span=15m count</query>
+          <earliest>-7d@h</earliest>
+          <latest>now</latest>
+        </search>
+        <option name="charting.chart">line</option>
+        <option name="charting.drilldown">none</option>
+        <option name="refresh.display">progressbar</option>
+      </chart>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <table>
+        <title>Shell launches with command line (Detection 3)</title>
+        <search ref="Shell launches with command line (Detection 3)"></search>
+        <option name="drilldown">none</option>
+      </table>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <table>
+        <title>Suricata alerts by signature (Detection 4)</title>
+        <search ref="Suricata alerts by signature (Detection 4)"></search>
+        <option name="drilldown">none</option>
+      </table>
+    </panel>
+  </row>
+</dashboard>

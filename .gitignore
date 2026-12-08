@@ -23,3 +23,9 @@ __pycache__/
 # --- OS noise ---
 Thumbs.db
 .DS_Store
+
+# --- Datasets and raw email samples (not mine to redistribute) ---
+*.tgz
+*.eml
+*.msg
+
