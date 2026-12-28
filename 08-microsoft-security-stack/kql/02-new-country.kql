@@ -1,0 +1,15 @@
+﻿// Purpose: successful sign-ins from a country the user hasn't used in the last 14 days
+// Table: SigninLogs (Entra ID connector)
+// Pattern: baseline-then-compare (let + leftanti join)
+// Lab result (2026-12-16): all 4 users returned (US). Data starts 2026-12-15,
+//   so there is no 14-day baseline yet; every user/country pair looks new.
+// Expected in production: only genuinely new user/country pairs.
+let known = SigninLogs
+    | where TimeGenerated between (ago(14d) .. ago(1d))
+    | where ResultType == "0"
+    | distinct UserPrincipalName, Location;
+SigninLogs
+| where TimeGenerated > ago(1d)
+| where ResultType == "0"
+| join kind=leftanti known on UserPrincipalName, Location
+| summarize FirstSeen = min(TimeGenerated), SignIns = count(), IPs = make_set(IPAddress) by UserPrincipalName, Location

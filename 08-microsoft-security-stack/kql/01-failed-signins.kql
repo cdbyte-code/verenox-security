@@ -1,0 +1,10 @@
+﻿// Purpose: failed Entra ID sign-ins, grouped by user and failure reason
+// Table: SigninLogs (Entra ID connector)
+// Lab result (2026-12-16): signal = 50126 x5 for mpatel (password guessing),
+//   500121 x2 for admin (denied MFA).
+// Noise seen: 50140 (Keep me signed in prompt), 50074 (MFA required), 50055 (temp password expired)
+SigninLogs
+| where TimeGenerated > ago(7d)
+| where ResultType != "0"
+| summarize Failures = count(), DistinctIPs = dcount(IPAddress) by UserPrincipalName, ResultDescription
+| order by Failures desc

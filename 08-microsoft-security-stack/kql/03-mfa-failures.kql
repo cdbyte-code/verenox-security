@@ -1,0 +1,8 @@
+﻿// Purpose: MFA failures or denials (possible MFA fatigue attack)
+// Table: SigninLogs (Entra ID connector)
+// 500121 = authentication failed during strong authentication request
+// Lab result (2026-12-16): admin, Denied = 2 (two deliberate denials, same session)
+SigninLogs
+| where TimeGenerated > ago(7d)
+| where ResultType == "500121"
+| summarize Denied = count() by UserPrincipalName, IPAddress

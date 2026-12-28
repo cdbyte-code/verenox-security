@@ -1,0 +1,7 @@
+# --- Never publish these ---
+# Defender onboarding package: contains the tenant's onboarding key
+*Onboarding*
+*.cmd
+*.zip
+# Local helper script used to tidy the folder before committing
+Organize-Project.ps1

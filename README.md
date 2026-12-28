@@ -1,6 +1,13 @@
 # Verenox Security Lab — Active Directory, Detection, SIEM & Cloud IAM
 
-A self-directed security lab, built in an isolated lab environment, that stands up a small Windows Active Directory domain, generates and investigates real security telemetry, centralizes it in a Splunk SIEM for detection and triage, analyzes malicious network traffic, and exploits — then detects and remediates — an AWS IAM privilege-escalation path.
+A self-directed security lab, built in an isolated lab environment. It covers these areas:
+
+- standing up a small Windows Active Directory domain;
+- generating and investigating real security telemetry;
+- centralising it in a Splunk SIEM for detection and triage;
+- analysing malicious network traffic;
+- exploiting, then detecting and fixing, an AWS IAM privilege-escalation path;
+- securing identity, devices and data in Microsoft 365 with Entra ID, Sentinel, Defender, Intune and Purview.
 
 Fictional company: **Verenox Aerospace Supply**. All users, passwords, and data are synthetic.
 
@@ -14,6 +21,7 @@ Fictional company: **Verenox Aerospace Supply**. All users, passwords, and data 
 | [05-iam-terraform/](05-iam-terraform/) | AWS IAM privilege escalation: exploit, detection, and fix |
 | [06-terraform/](06-terraform/) | Terraform lifecycle with an encrypted, locked remote-state backend |
 | [07-splunk-analyst-workflow/](07-splunk-analyst-workflow/) | Splunk SIEM: 6 tuned detections, dashboard, SOPs, 7 tickets, phishing analysis, Boss of the SOC investigation |
+| [08-microsoft-security-stack/](08-microsoft-security-stack/) | Entra ID, Conditional Access, PIM, Sentinel, Defender, Intune and Purview; a business email compromise investigation; patching from 5,079 vulnerabilities to 0 |
 
 ## Architecture
 
@@ -76,6 +84,17 @@ Full details in [07-splunk-analyst-workflow/](07-splunk-analyst-workflow/).
 - Triaged lab activity into 7 tickets with timelines and evidence queries, including a brute force stopped by the account lockout policy above, and a phishing email that passed SPF, DKIM and DMARC and was still phishing.
 - Investigated 10 questions in Splunk's public Boss of the SOC v1 dataset, and translated five detections from SPL to KQL.
 
+### Microsoft security stack
+Full details in [08-microsoft-security-stack/](08-microsoft-security-stack/).
+- **Identity:** mirrored the AD users into Entra ID with Graph PowerShell. Built 3 Conditional Access policies (admin MFA enforced, 2 in report-only mode), a monitored break-glass account, and just-in-time admin with PIM.
+- **SIEM:** Microsoft Sentinel with Entra ID and Microsoft 365 connectors, 5 KQL hunting queries, and a break-glass analytics rule. It raised an incident about 7 minutes after the test sign-in, which was then triaged and closed.
+- **Devices:** an Entra-joined, Intune-managed Windows 11 device with compliance and BitLocker, onboarded to Defender for Endpoint. Patching took it from 5,079 vulnerabilities (158 Critical) and 35 missing KBs to zero.
+- **Business email compromise investigation:**
+  - Found a single-factor sign-in from a new device, a hidden inbox rule for "invoice" and "payment" emails, a new MFA device and an OAuth consent grant.
+  - Tied the rule to its sign-in session, contained the account in five timed steps, and wrote a customer-facing summary.
+- **Data protection:** Purview sensitivity labels, including CUI. A DLP policy for SSNs sent externally showed a policy tip, a user notification and an admin alert.
+- **Infrastructure:** DHCP and reverse DNS on the domain controller, plus a joiner/mover/leaver PowerShell script for AD and Entra ID.
+
 ## Repo layout
 ```text
 .
@@ -88,14 +107,15 @@ Full details in [07-splunk-analyst-workflow/](07-splunk-analyst-workflow/).
 ├── 05-iam-terraform/             iam-notes.md (privesc path, detection, fix)
 ├── 06-terraform/                 main.tf, remote-state + plan screenshots
 ├── 07-splunk-analyst-workflow/   Splunk configs, detections, dashboard, SOPs, tickets, investigations
+├── 08-microsoft-security-stack/  Entra ID, Sentinel KQL, Intune/Defender, Purview, BEC tickets, JML scripts
 └── evidence/                     supporting screenshots
 ```
 
 ## Skills shown
-Active Directory · Group Policy · Windows audit policy & event logs (4624/4625/4688/4672/4771) · PowerShell · Kerberos · Sysmon · Splunk · SPL · KQL · SIEM administration · Universal Forwarder · Suricata · detection engineering & tuning · alert triage · incident ticketing · SOPs & SLAs · phishing analysis (SPF/DKIM/DMARC) · Wireshark / packet analysis · MITRE ATT&CK mapping · AWS IAM · IAM privilege escalation · CloudTrail-based detection · least privilege · Terraform / infrastructure-as-code
+Active Directory · Group Policy · Windows audit policy & event logs (4624/4625/4688/4672/4771) · PowerShell · Kerberos · Sysmon · Splunk · SPL · KQL · SIEM administration · Universal Forwarder · Suricata · detection engineering & tuning · alert triage · incident ticketing · SOPs & SLAs · phishing analysis (SPF/DKIM/DMARC) · Wireshark / packet analysis · MITRE ATT&CK mapping · AWS IAM · IAM privilege escalation · CloudTrail-based detection · least privilege · Terraform / infrastructure-as-code · Microsoft Entra ID · Conditional Access · PIM · Microsoft Graph PowerShell · Microsoft Sentinel · analytics rules · Microsoft Defender for Endpoint · Defender Vulnerability Management · Defender for Cloud · Intune · BEC investigation · OAuth consent abuse · Exchange Online PowerShell · Microsoft Purview · sensitivity labels · DLP · DHCP · DNS
 
 ## Honest limitations
 - All work is in an isolated lab; findings and data are synthetic.
 - The IAM work was performed in a dedicated throwaway AWS account and fully torn down afterward.
 - Splunk runs on a time-limited trial license; activity on internal hosts was generated deliberately for detection testing.
-
+- The Microsoft 365, Entra ID P2 and Sentinel work used trial licenses in a lab tenant. The phishing step of the BEC scenario is described, not performed.

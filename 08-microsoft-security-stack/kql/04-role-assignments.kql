@@ -1,0 +1,10 @@
+﻿// Purpose: new directory role assignments (privilege changes)
+// Table: AuditLogs (Entra ID connector)
+// Note: The Target column is blank on the PIM rows because their first target resource is the role (Security Reader), not the user
+// Lab result (2026-12-16): Security Reader added to dclark by admin, then removed
+AuditLogs
+| where TimeGenerated > ago(7d)
+| where OperationName has "Add member to role"
+| extend Actor = tostring(InitiatedBy.user.userPrincipalName),
+         Target = tostring(TargetResources[0].userPrincipalName)
+| project TimeGenerated, OperationName, Actor, Target, TargetResources

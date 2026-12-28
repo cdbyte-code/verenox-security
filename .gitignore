@@ -29,3 +29,6 @@ Thumbs.db
 *.eml
 *.msg
 
+# --- Microsoft onboarding packages and exports with tenant secrets ---
+WindowsDefenderATP*.cmd
+*Onboarding*.zip

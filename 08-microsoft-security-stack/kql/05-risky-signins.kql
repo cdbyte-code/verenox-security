@@ -1,0 +1,8 @@
+﻿// Purpose: sign-ins that Entra ID Protection scored medium or high risk
+// Table: SigninLogs (Entra ID connector; risk needs Entra ID P2)
+// Lab result (2026-12-16): no rows. No risky sign-ins were generated
+//   (ID Protection needs signals such as anonymous IPs or atypical travel).
+SigninLogs
+| where TimeGenerated > ago(7d)
+| where RiskLevelDuringSignIn in ("medium", "high")
+| project TimeGenerated, UserPrincipalName, IPAddress, Location, RiskLevelDuringSignIn, RiskEventTypes_V2
